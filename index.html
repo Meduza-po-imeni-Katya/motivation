@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Тест: Профиль мотивации по Спиральной динамике (Бежевый → Зелёный)</title>
+  <style>
+    :root{
+      --bg:#0f1221;
+      --card:#181c30;
+      --muted:#a6add3;
+      --text:#eef1ff;
+      --accent1:#1134D4; /* корпоративный синий */
+      --accent2:#8139FF; /* корпоративный фиолетовый */
+      --shadow:0 10px 30px rgba(0,0,0,.35);
+      /* SD colors */
+      --beige:#d9c3a3;
+      --purple:#8e44ad;
+      --red:#e74c3c;
+      --blue:#2e86de;
+      --orange:#e67e22;
+      --green:#2ecc71;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, Arial, "Noto Sans", sans-serif;
+      color:var(--text); background: radial-gradient(1200px 800px at 80% -10%, rgba(129,57,255,.25), transparent 60%),
+                         radial-gradient(900px 700px at -20% 120%, rgba(17,52,212,.25), transparent 60%),
+                         linear-gradient(180deg, #0d1020 0%, #0b0e1a 100%);
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      box-shadow: var(--shadow);
+    }
+    .wrap{max-width:1100px; margin:0 auto; padding:24px}
+    .head{
+      display:flex; align-items:center; justify-content:space-between; gap:16px;
+      padding:18px 24px; color:white;
+    }
+    .head h1{margin:0; font-size: clamp(18px, 2.2vw, 28px); font-weight:700; letter-spacing:.2px}
+    .badge{font-size:12px; opacity:.9}
+
+    .card{background:var(--card); border:1px solid rgba(255,255,255,.06); border-radius:18px; padding:20px; box-shadow:var(--shadow)}
+    .card h2{margin:0 0 10px; font-size: clamp(18px,2vw,22px)}
+    .sub{color:var(--muted); font-size:14px; margin-top:2px}
+
+    .grid{display:grid; gap:16px}
+    @media (min-width: 920px){ .grid{grid-template-columns: 1.2fr .8fr} }
+
+    .controls{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+    button, .ghost{
+      appearance:none; border:none; cursor:pointer; border-radius:12px; padding:10px 14px; font-weight:600; letter-spacing:.2px;
+      color:white; background: linear-gradient(90deg, var(--accent1), var(--accent2));
+      box-shadow:var(--shadow); transition: transform .06s ease, filter .2s ease;
+    }
+    button:active{ transform: translateY(1px) }
+    .ghost{ background:transparent; border:1px solid rgba(255,255,255,.18); color:var(--muted) }
+
+    .legend{display:flex; flex-wrap:wrap; gap:10px; margin-top:8px}
+    .chip{display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); font-size:12px; color:#e9edff}
+    .dot{width:10px; height:10px; border-radius:50%}
+
+    .section{margin-top:20px}
+    fieldset{border:none; margin:0; padding:0}
+    .lvl-card{border-left:6px solid transparent}
+    .lvl-beige{ border-left-color: var(--beige) }
+    .lvl-purple{ border-left-color: var(--purple) }
+    .lvl-red{ border-left-color: var(--red) }
+    .lvl-blue{ border-left-color: var(--blue) }
+    .lvl-orange{ border-left-color: var(--orange) }
+    .lvl-green{ border-left-color: var(--green) }
+
+    .q{padding:14px 12px; background:rgba(255,255,255,.03); border:1px solid rgba(255,255,255,.06); border-radius:12px; margin:10px 0}
+    .q p{margin:0 0 8px; font-weight:600}
+
+    .scale{display:flex; gap:10px; flex-wrap:wrap}
+    .scale label{display:flex; align-items:center; gap:8px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.06); padding:8px 10px; border-radius:10px; cursor:pointer}
+    .scale input{accent-color:#8bb1ff}
+
+    .hint{font-size:12px; color:var(--muted); margin-top:6px}
+
+    .progress{font-size:14px; color:var(--muted)}
+
+    .results{display:none; gap:14px}
+    .bar{display:flex; align-items:center; gap:10px}
+    .bar .label{width:130px}
+    .track{flex:1; height:14px; background:rgba(255,255,255,.08); border-radius:999px; overflow:hidden}
+    .fill{height:100%; width:0}
+
+    .fill.beige{background:var(--beige)}
+    .fill.purple{background:var(--purple)}
+    .fill.red{background:var(--red)}
+    .fill.blue{background:var(--blue)}
+    .fill.orange{background:var(--orange)}
+    .fill.green{background:var(--green)}
+
+    .score-note{font-size:13px; color:var(--muted)}
+    .mt{margin-top:16px}
+    .muted{color:var(--muted)}
+
+    .kbd{background:#2a2f4a; border:1px solid rgba(255,255,255,.15); padding:2px 6px; border-radius:6px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:12px}
+    .foot{margin:26px 0 50px; font-size:12px; color:#9aa2d6}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="head wrap">
+      <h1>Тест: Профиль мотивации по Спиральной динамике (Бежевый → Зелёный)</h1>
+      <div class="badge">Время прохождения: ~7–10 минут</div>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <section class="card">
+      <h2>Инструкция</h2>
+      <div class="sub">Отметьте, насколько каждое утверждение похоже на вас в рабочих ситуациях. Шкала: 1 — <span class="kbd">совсем не про меня</span> · 5 — <span class="kbd">очень про меня</span>.</div>
+      <div class="legend">
+        <span class="chip"><span class="dot" style="background:var(--beige)"></span>Бежевый</span>
+        <span class="chip"><span class="dot" style="background:var(--purple)"></span>Фиолетовый</span>
+        <span class="chip"><span class="dot" style="background:var(--red)"></span>Красный</span>
+        <span class="chip"><span class="dot" style="background:var(--blue)"></span>Синий</span>
+        <span class="chip"><span class="dot" style="background:var(--orange)"></span>Оранжевый</span>
+        <span class="chip"><span class="dot" style="background:var(--green)"></span>Зелёный</span>
+      </div>
+      <div class="section progress" id="progress">Отвечено: 0 из 36</div>
+      <div class="section controls">
+        <button id="calc">Посчитать результат</button>
+        <button class="ghost" id="reset">Сбросить ответы</button>
+        <button class="ghost" id="copy">Копировать итоги</button>
+        <button class="ghost" id="print">Печать / PDF</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Результаты</h2>
+      <div class="sub">Шкалы показывают выраженность уровней (из 30 баллов). Ведущий — самый высокий, опорный — второй по силе.</div>
+      <div class="section results" id="results">
+        <div class="bar"><div class="label">Бежевый</div><div class="track"><div class="fill beige" id="b_beige"></div></div><div id="t_beige" class="muted">0</div></div>
+        <div class="bar"><div class="label">Фиолетовый</div><div class="track"><div class="fill purple" id="b_purple"></div></div><div id="t_purple" class="muted">0</div></div>
+        <div class="bar"><div class="label">Красный</div><div class="track"><div class="fill red" id="b_red"></div></div><div id="t_red" class="muted">0</div></div>
+        <div class="bar"><div class="label">Синий</div><div class="track"><div class="fill blue" id="b_blue"></div></div><div id="t_blue" class="muted">0</div></div>
+        <div class="bar"><div class="label">Оранжевый</div><div class="track"><div class="fill orange" id="b_orange"></div></div><div id="t_orange" class="muted">0</div></div>
+        <div class="bar"><div class="label">Зелёный</div><div class="track"><div class="fill green" id="b_green"></div></div><div id="t_green" class="muted">0</div></div>
+      </div>
+      <div class="section" id="summary" style="display:none"></div>
+      <div class="section score-note">Подсказка: максимум по уровню — 30. Важно соотношение уровней, а не абсолютные числа.</div>
+    </section>
+
+    <section class="card lvl-card lvl-beige" id="sec-beige">
+      <h2>Бежевый уровень — выживание / базовые ресурсы</h2>
+      <fieldset id="beige"></fieldset>
+      <div class="hint">Когда ресурсов мало, мозг экономит энергию. Это нормально — просто важно вернуть базу.</div>
+    </section>
+
+    <section class="card lvl-card lvl-purple" id="sec-purple">
+      <h2>Фиолетовый уровень — «мы свои», традиции, безопасность</h2>
+      <fieldset id="purple"></fieldset>
+      <div class="hint">Связи и принадлежность дают устойчивость и мотивацию.</div>
+    </section>
+
+    <section class="card lvl-card lvl-red" id="sec-red">
+      <h2>Красный уровень — сила, напор, победа</h2>
+      <fieldset id="red"></fieldset>
+      <div class="hint">Энергия и решительность важны — главное, чтобы они были в рамках.</div>
+    </section>
+
+    <section class="card lvl-card lvl-blue" id="sec-blue">
+      <h2>Синий уровень — порядок, правила, справедливость</h2>
+      <fieldset id="blue"></fieldset>
+      <div class="hint">Структура снижает хаос и даёт ощущение контроля.</div>
+    </section>
+
+    <section class="card lvl-card lvl-orange" id="sec-orange">
+      <h2>Оранжевый уровень — цели, результат, свобода выбора</h2>
+      <fieldset id="orange"></fieldset>
+      <div class="hint">Амбиции и измеримость двигают изменения.</div>
+    </section>
+
+    <section class="card lvl-card lvl-green" id="sec-green">
+      <h2>Зелёный уровень — отношения, участие, эмпатия</h2>
+      <fieldset id="green"></fieldset>
+      <div class="hint">Командность даёт доверие и устойчивость.</div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    Это экспресс-оценка. Она описывает <em>актуальные предпочтения</em> в рабочих контекстах, а не «ярлыки личности». Баланс уровней — норма.
+  </footer>
+
+  <script>
+    const levels = [
+      { key:'beige',  title:'Бежевый',  color:'var(--beige)', q:[
+        'Когда я вымотан(а), перехожу в режим «сделать минимум, чтобы выжить на работе».',
+        'Без сна/еды/тишины мне трудно думать о целях и людях.',
+        'В кризисе я выключаю всё лишнее и делаю только простые шаги.',
+        'Ищу защиту у более сильного коллеги/лидера, когда небезопасно.',
+        'В напряжённые дни перерыв и вода важнее статуса задачи.',
+        'Если ресурсов мало, я режу планы до «самого необходимого».',
+      ]},
+      { key:'purple', title:'Фиолетовый', color:'var(--purple)', q:[
+        'Чувствую мотивацию, когда рядом «свои» и есть ощущение команды.',
+        'Традиции/ритуалы команды помогают мне держаться.',
+        'Легче работать, когда решения обсуждаем с «старыми» коллегами.',
+        'Лояльность к «своим» важнее формальных правил.',
+        'Новичков стоит «посвящать» в наши нормы — так они быстрее включатся.',
+        'Я тревожусь, когда группу «разбавляют» незнакомыми людьми.',
+      ]},
+      { key:'red',    title:'Красный',   color:'var(--red)', q:[
+        'Мне нравится побеждать и быстро показывать результат.',
+        'Готов(а) идти на жёсткие решения, если это продвигает дело.',
+        'Легко беру на себя влияние и продавливаю решение.',
+        'Правила можно обойти, если цель того стоит.',
+        'Конкуренция меня заводит.',
+        'Если спор — иду до конца.',
+      ]},
+      { key:'blue',   title:'Синий',     color:'var(--blue)', q:[
+        'Мне комфортно, когда есть чёткие правила и регламент.',
+        'Я предпочитаю план и порядок импровизации.',
+        'Справедливость и единые стандарты — обязательны.',
+        'Не выношу хаос в процессах.',
+        'Предсказуемость важнее скорости.',
+        '«Так правильно» важнее «так быстрее».',
+      ]},
+      { key:'orange', title:'Оранжевый', color:'var(--orange)', q:[
+        'Мотивируюсь амбициозными целями и KPI.',
+        'Люблю измеримые результаты и метрики.',
+        'Постоянно ищу, как оптимизировать процесс.',
+        'Инициативы ради роста и бонусов вдохновляют.',
+        'Мне важна свобода в выборе инструментов для результата.',
+        'Здоровая конкуренция улучшает мой перформанс.',
+      ]},
+      { key:'green',  title:'Зелёный',   color:'var(--green)', q:[
+        'Бережно отношусь к отношениям в команде даже ценой скорости.',
+        'Мне важны эмоции и атмосфера в коллективе.',
+        'Считаю, что каждый должен быть услышан.',
+        'Предпочитаю решения через обсуждение и согласие.',
+        'Замечаю, кому нужна поддержка, и даю её.',
+        'Могу отказаться от «идеальной эффективности», если это разрушает командность.',
+      ]},
+    ];
+
+    const scaleLabels = ['1','2','3','4','5'];
+
+    // Render questions
+    function render(){
+      levels.forEach(level=>{
+        const field = document.getElementById(level.key);
+        level.q.forEach((text, idx)=>{
+          const name = `${level.key}_${idx+1}`;
+          const qEl = document.createElement('div');
+          qEl.className = 'q';
+          qEl.innerHTML = `
+            <p>${text}</p>
+            <div class="scale" role="radiogroup" aria-label="${level.title} вопрос ${idx+1}">
+              ${scaleLabels.map((lab,i)=>`
+                <label>
+                  <input type="radio" name="${name}" value="${i+1}" /> ${lab}
+                </label>
+              `).join('')}
+            </div>
+          `;
+          field.appendChild(qEl);
+        });
+      });
+    }
+    render();
+
+    // Progress
+    const totalQuestions = levels.reduce((s,l)=>s + l.q.length,0);
+    const progressEl = document.getElementById('progress');
+    function updateProgress(){
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      progressEl.textContent = `Отвечено: ${answered} из ${totalQuestions}`;
+    }
+    document.addEventListener('change', (e)=>{
+      if(e.target.matches('input[type="radio"]')) updateProgress();
+    });
+
+    // Calculate
+    function firstUnanswered(){
+      for(const level of levels){
+        for(let i=0;i<level.q.length;i++){
+          const name = `${level.key}_${i+1}`;
+          if(!document.querySelector(`input[name="${name}"]:checked`)){
+            return document.querySelector(`input[name="${name}"]`).closest('.q');
+          }
+        }
+      }
+      return null;
+    }
+
+    const resultsBox = document.getElementById('results');
+    const summaryBox = document.getElementById('summary');
+
+    function calc(){
+      const missing = firstUnanswered();
+      if(missing){
+        missing.scrollIntoView({behavior:'smooth', block:'center'});
+        missing.style.outline = '2px solid #ff6b6b';
+        setTimeout(()=> missing.style.outline = 'none', 1500);
+        return;
+      }
+      const scores = {};
+      const details = [];
+      levels.forEach(level=>{
+        let sum = 0;
+        for(let i=0;i<level.q.length;i++){
+          const name = `${level.key}_${i+1}`;
+          const val = Number(document.querySelector(`input[name="${name}"]:checked`).value || 0);
+          sum += val;
+        }
+        scores[level.key] = sum; // 6..30
+        details.push({key:level.key, title:level.title, sum});
+      });
+      // update bars (percent of 30)
+      const maxPerLevel = 30; 
+      details.forEach(d=>{
+        const pct = Math.round((d.sum / maxPerLevel) * 100);
+        document.getElementById('b_'+d.key).style.width = pct + '%';
+        document.getElementById('t_'+d.key).textContent = d.sum.toString();
+      });
+      resultsBox.style.display = 'grid';
+      // ranking
+      const sorted = details.sort((a,b)=>b.sum - a.sum);
+      const top1 = sorted[0];
+      const top2 = sorted[1];
+
+      const advice = {
+        beige: '<b>Если ведущий Бежевый:</b> восстанови базу (сон, вода, перерывы). Работай короткими отрезками, держи 1–2 приоритета. Руководителю: дай ресурс и ясные шаги.',
+        purple:'<b>Если ведущий Фиолетовый:</b> усиливай «своих»: наставник, ритуалы, парные задачи. Руководителю: берегите традиции и онбординг как «посвящение».',
+        red:   '<b>Если ведущий Красный:</b> канализируй энергию в спринты и быстрые победы. Дай чёткие рамки и обратную связь — без рамок будет конфликт.',
+        blue:  '<b>Если ведущий Синий:</b> дай понятные правила, стабильные процессы и роль «хранителя стандарта». Избегай хаоса и плавающих договорённостей.',
+        orange:'<b>Если ведущий Оранжевый:</b> ставь ясные цели и метрики, оставляй свободу выбора инструментов. Признавай достижения, планируй отдых против выгорания.',
+        green: '<b>Если ведущий Зелёный:</b> роли фасилитатора/ментора, практики обратной связи и договорённостей. Следи, чтобы обсуждения заканчивались решениями.'
+      };
+
+      function keyToName(k){ return levels.find(l=>l.key===k).title }
+
+      summaryBox.style.display = '';
+      summaryBox.innerHTML = `
+        <h3 style="margin:0 0 8px">Ваш профиль</h3>
+        <div class="muted">Ведущий уровень: <b style="color:${levels.find(l=>l.key===top1.key).color}">${keyToName(top1.key)}</b> · опорный: <b style="color:${levels.find(l=>l.key===top2.key).color}">${keyToName(top2.key)}</b></div>
+        <div class="mt">${advice[top1.key]}</div>
+        <div class="mt muted">Баланс уровней — норма. Профиль описывает <em>актуальные</em> предпочтения, а не «ярлык» личности.</div>
+      `;
+      summaryBox.scrollIntoView({behavior:'smooth', block:'start'});
+    }
+
+    // Copy
+    async function copy(){
+      const rows = levels.map(l=>{
+        const sum = document.getElementById('t_'+l.key).textContent || '0';
+        return `${l.title}: ${sum}/30`;
+      }).join('\n');
+      const text = `Профиль мотивации (SD)\n${rows}`;
+      try{ await navigator.clipboard.writeText(text); alert('Итоги скопированы в буфер обмена.'); }
+      catch{ alert('Не удалось скопировать. Попробуйте вручную.'); }
+    }
+
+    // Reset
+    function resetAll(){
+      document.querySelectorAll('input[type="radio"]').forEach(i=> i.checked=false);
+      updateProgress();
+      document.querySelectorAll('.fill').forEach(f=> f.style.width='0');
+      document.querySelectorAll('[id^="t_"]').forEach(t=> t.textContent='0');
+      document.getElementById('results').style.display='none';
+      document.getElementById('summary').style.display='none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    // Print
+    function doPrint(){ window.print(); }
+
+    document.getElementById('calc').addEventListener('click', calc);
+    document.getElementById('reset').addEventListener('click', resetAll);
+    document.getElementById('print').addEventListener('click', doPrint);
+    document.getElementById('copy').addEventListener('click', copy);
+  </script>
+</body>
+</html>
